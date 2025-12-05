@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IG限動尺寸(1080x1920) - 阿慶師風格產生器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-bg: #f0f2f5;
+            --panel-bg: #ffffff;
+            --accent: #4f46e5;
+            --text-eng: #fffe96;
+            --text-main: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #1f2937;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* 左側控制面板 */
+        .controls {
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9ca3af;
+            font-weight: 700;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-top: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 顏色標記圓點 */
+        .color-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+            border: 1px solid #ddd;
+        }
+
+        input[type="text"], input[type="file"] {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-download {
+            background-color: #10b981;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+        }
+        .btn-download:hover {
+            background-color: #059669;
+        }
+
+        /* 右側預覽區域 */
+        .preview-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-area {
+            background: #e5e7eb;
+            border-radius: 12px;
+            /* 這裡是預覽顯示的大小，不影響實際輸出的 1080x1920 */
+            width: 360px; 
+            height: 640px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            overflow: hidden;
+            position: relative;
+            border: 4px solid #fff;
+        }
+
+        /* Canvas 實際大小由 JS 設定，CSS 負責縮放顯示 */
+        canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0iI2ZmZiI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlNmU2IiAvPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlNmU2IiAvPjwvc3ZnPg==');
+        }
+
+        .img-meta {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* 強制字體設定 */
+        .font-loader {
+            font-family: '粒線體', 'LiXianTi', 'Zen Kurenaido', cursive;
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="font-loader">載入字體中...</div>
+
+    <h1>📱 9:16 食材收納限動產生器</h1>
+
+    <div class="container">
+        <div class="controls">
+            <div class="section-title">Step 1: 上傳照片</div>
+            <div class="input-group">
+                <input type="file" id="imageInput" accept="image/*">
+            </div>
+
+            <div class="section-title">Step 2: 圖片調整</div>
+            <div class="input-group">
+                <label>背景圖片移動 (置中微調)</label>
+                <input type="range" id="bgPosition" min="-500" max="500" value="0">
+            </div>
+            <div class="input-group">
+                <label>背景圖片縮放</label>
+                <input type="range" id="bgScale" min="1.0" max="2.0" step="0.05" value="1.0">
+            </div>
+
+            <div class="section-title">Step 3: 文字內容</div>
+            <div class="input-group">
+                <label><span><span class="color-dot" style="background:#fffe96;"></span>英文補充</span></label>
+                <input type="text" id="textEn" value="Food storage しょくざい しゅうのう">
+            </div>
+
+            <div class="input-group">
+                <label><span><span class="color-dot" style="background:#fff;"></span>主標題</span></label>
+                <input type="text" id="textMain" value="常用食材收納">
+            </div>
+
+            <div class="input-group">
+                <label><span><span class="color-dot" style="background:#fff;"></span>備註標題</span></label>
+                <input type="text" id="textNote" value="＼阿慶師配方／">
+            </div>
+
+            <div class="section-title">Step 4: 文字排版</div>
+            <div class="input-group">
+                <label>文字整體上下位置</label>
+                <input type="range" id="textOffsetY" min="-400" max="400" value="0">
+            </div>
+
+            <div class="input-group">
+                <label>文字大小縮放</label>
+                <input type="range" id="textScale" min="0.5" max="1.5" step="0.05" value="1.0">
+            </div>
+
+            <button id="downloadBtn" class="btn btn-download">下載圖片 (1080x1920)</button>
+        </div>
+
+        <div class="preview-wrapper">
+            <div class="preview-area">
+                <canvas id="canvas"></canvas>
+            </div>
+            <span class="img-meta">輸出尺寸: 1080px × 1920px</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 固定尺寸設定
+        const CANVAS_WIDTH = 1080;
+        const CANVAS_HEIGHT = 1920;
+
+        // 設定畫布實際解析度
+        canvas.width = CANVAS_WIDTH;
+        canvas.height = CANVAS_HEIGHT;
+
+        // UI 綁定
+        const imageInput = document.getElementById('imageInput');
+        const textEnInput = document.getElementById('textEn');
+        const textMainInput = document.getElementById('textMain');
+        const textNoteInput = document.getElementById('textNote');
+        
+        // 調整參數綁定
+        const bgPositionInput = document.getElementById('bgPosition');
+        const bgScaleInput = document.getElementById('bgScale');
+        const textOffsetYInput = document.getElementById('textOffsetY');
+        const textScaleInput = document.getElementById('textScale');
+        
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let currentImage = new Image();
+        let isImageLoaded = false;
+        
+        // 字體設定
+        const fontFamily = "'粒線體', 'LiXianTi', 'Zen Kurenaido', cursive";
+
+        // 初始畫面
+        function drawPlaceholder() {
+            ctx.fillStyle = "#e0e0e0";
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            ctx.fillStyle = "#999";
+            ctx.font = "bold 60px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("請上傳照片", CANVAS_WIDTH/2, CANVAS_HEIGHT/2);
+            ctx.font = "40px sans-serif";
+            ctx.fillText("1080 x 1920", CANVAS_WIDTH/2, CANVAS_HEIGHT/2 + 70);
+        }
+        drawPlaceholder();
+
+        // 監聽所有輸入
+        const inputs = [textEnInput, textMainInput, textNoteInput, bgPositionInput, bgScaleInput, textOffsetYInput, textScaleInput];
+        inputs.forEach(input => input.addEventListener('input', draw));
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    currentImage.onload = () => {
+                        isImageLoaded = true;
+                        draw();
+                    };
+                    currentImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function draw() {
+            if (!isImageLoaded) return;
+
+            // 清空畫布
+            ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+            // --- 1. 繪製背景 (Cover 模式 + 移動) ---
+            const imgW = currentImage.width;
+            const imgH = currentImage.height;
+            const targetRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
+            const imgRatio = imgW / imgH;
+
+            let renderW, renderH;
+            
+            // 計算 Cover 尺寸
+            if (imgRatio > targetRatio) {
+                // 圖片比較寬，以高度為準
+                renderH = CANVAS_HEIGHT;
+                renderW = imgW * (CANVAS_HEIGHT / imgH);
+            } else {
+                // 圖片比較長，以寬度為準
+                renderW = CANVAS_WIDTH;
+                renderH = imgH * (CANVAS_WIDTH / imgW);
+            }
+
+            // 應用縮放與位移
+            const userBgScale = parseFloat(bgScaleInput.value);
+            renderW *= userBgScale;
+            renderH *= userBgScale;
+
+            const userBgPos = parseFloat(bgPositionInput.value);
+            // 預設置中
+            let x = (CANVAS_WIDTH - renderW) / 2;
+            let y = (CANVAS_HEIGHT - renderH) / 2;
+
+            // 判斷移動方向 (簡單處理：寬圖左右移，長圖上下移，或混合)
+            // 這裡為了簡單好用，讓滑桿根據目前主要超出的軸向移動，或者直接斜向移動
+            // 更好的方式是直接加到座標上
+            // 為了讓使用者感覺自然，我們只在長邊方向做主要移動
+            if (imgRatio > targetRatio) {
+                x += userBgPos; // 寬圖主要調整左右
+            } else {
+                y += userBgPos; // 長圖主要調整上下
+            }
+
+            ctx.drawImage(currentImage, x, y, renderW, renderH);
+            
+            // 加一點暗角/遮罩讓文字更清楚 (可選，這裡模仿範例稍微壓暗一點點中間)
+            // 範例圖看起來很乾淨，所以我們只加一點點文字陰影就好，不加全域遮罩
+
+            // --- 2. 繪製文字 ---
+            const textScale = parseFloat(textScaleInput.value);
+            const textOffsetY = parseInt(textOffsetYInput.value);
+            
+            const centerX = CANVAS_WIDTH / 2;
+            const centerY = CANVAS_HEIGHT / 2 + textOffsetY;
+
+            // 設定陰影 (提升可讀性)
+            ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+            ctx.textAlign = "center";
+
+            // (1) 英文補充標題 (#fffe96)
+            // 基準大小 50px (相對於 1080 寬)
+            const sizeEn = 50 * textScale;
+            ctx.font = `${sizeEn}px ${fontFamily}`;
+            ctx.fillStyle = "#fffe96";
+            ctx.fillText(textEnInput.value, centerX, centerY - (130 * textScale));
+
+            // (2) 主標題 (白色)
+            // 基準大小 180px
+            const sizeMain = 180 * textScale;
+            ctx.font = `${sizeMain}px ${fontFamily}`;
+            ctx.fillStyle = "#ffffff";
+            // 手寫體微調 Y 軸
+            ctx.fillText(textMainInput.value, centerX, centerY + (20 * textScale));
+
+            // (3) 備註標題 (白色)
+            // 基準大小 70px
+            const sizeNote = 70 * textScale;
+            ctx.font = `${sizeNote}px ${fontFamily}`;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(textNoteInput.value, centerX, centerY + (160 * textScale));
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            if (!isImageLoaded) {
+                alert("請先上傳照片！");
+                return;
+            }
+            const link = document.createElement('a');
+            const date = new Date().toISOString().slice(0,10);
+            link.download = `food-storage-${date}.png`;
+            link.href = canvas.toDataURL('image/png', 1.0); // 最高品質
+            link.click();
+        });
+
+        // 字體載入優化
+        document.fonts.ready.then(() => {
+            if (isImageLoaded) draw();
+        });
+
+    </script>
+</body>
+</html>
